@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiStok Intelligence</title>
+    <link rel="preload" as="style" href="http://localhost:8000/build/assets/app-DiCs0r_s.css" /><link rel="modulepreload" as="script" href="http://localhost:8000/build/assets/app-BvRk9kiK.js" /><link rel="stylesheet" href="http://localhost:8000/build/assets/app-DiCs0r_s.css" data-navigate-track="reload" /><script type="module" src="http://localhost:8000/build/assets/app-BvRk9kiK.js" data-navigate-track="reload"></script>    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        body{font-family:'Inter',sans-serif;background:#0a0a0f;color:#e2e8f0;}
+
+        /* Dark Glass Card */
+        .dark-card{background:rgba(255,255,255,0.03);border-radius:20px;border:1px solid rgba(255,255,255,0.06);
+            transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);backdrop-filter:blur(12px);}
+        .dark-card:hover{border-color:rgba(139,92,246,0.2);box-shadow:0 0 30px rgba(139,92,246,0.08);}
+
+        /* Kinetic Card (lifts on hover) */
+        .kinetic-card{background:rgba(255,255,255,0.03);border-radius:20px;border:1px solid rgba(255,255,255,0.06);
+            transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);backdrop-filter:blur(12px);}
+        .kinetic-card:hover{transform:translateY(-6px);border-color:rgba(139,92,246,0.3);
+            box-shadow:0 20px 40px rgba(0,0,0,0.4),0 0 40px rgba(139,92,246,0.1);}
+
+        /* Input */
+        .input-dark{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;
+            padding:0.7rem 1rem;width:100%;color:#e2e8f0;outline:none;transition:all 0.3s;font-size:0.9rem;}
+        .input-dark:focus{border-color:rgba(139,92,246,0.6);box-shadow:0 0 0 3px rgba(139,92,246,0.15);background:rgba(255,255,255,0.08);}
+        .input-dark::placeholder{color:rgba(148,163,184,0.4);}
+        select.input-dark option { background-color: #0f172a; color: #e2e8f0; }
+
+        /* Buttons */
+        .btn-glow{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:12px;padding:0.6rem 1.5rem;
+            font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;
+            box-shadow:0 4px 15px rgba(124,58,237,0.3);transition:all 0.3s;border:none;cursor:pointer;}
+        .btn-glow:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(124,58,237,0.5);}
+        .btn-ghost{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;
+            padding:0.6rem 1.5rem;font-weight:500;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;
+            transition:all 0.3s;cursor:pointer;}
+        .btn-ghost:hover{background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(255,255,255,0.15);}
+
+        /* Sidebar */
+        .sidebar-link{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;border-radius:12px;
+            color:#64748b;font-weight:500;transition:all 0.3s;position:relative;overflow:hidden;}
+        .sidebar-link:hover{color:#c4b5fd;background:rgba(139,92,246,0.08);}
+        .sidebar-link.active{color:#fff;background:linear-gradient(135deg,rgba(124,58,237,0.3),rgba(37,99,235,0.2));
+            border:1px solid rgba(139,92,246,0.2);box-shadow:0 0 20px rgba(139,92,246,0.1);}
+        .sidebar-link.active svg{color:#a78bfa;}
+
+        /* Table */
+        .dark-table th{background:rgba(255,255,255,0.03);color:#64748b;font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;}
+        .dark-table td{border-top:1px solid rgba(255,255,255,0.04);color:#cbd5e1;}
+        .dark-table tbody tr{transition:background 0.2s;}
+        .dark-table tbody tr:hover{background:rgba(139,92,246,0.05);}
+
+        /* Scrollbar */
+        ::-webkit-scrollbar{width:6px;height:6px;}
+        ::-webkit-scrollbar-track{background:transparent;}
+        ::-webkit-scrollbar-thumb{background:rgba(139,92,246,0.3);border-radius:3px;}
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden antialiased">
+
+    <!-- Subtle background gradient -->
+    <div class="fixed inset-0 z-0" style="background:radial-gradient(ellipse 70% 50% at 70% 0%,rgba(120,40,200,0.1),transparent),radial-gradient(ellipse 50% 40% at 0% 100%,rgba(29,78,216,0.08),transparent);"></div>
+
+    <!-- Sidebar -->
+    <aside class="w-72 hidden md:flex flex-col h-full z-20 relative border-r border-white/[0.04]" style="background:rgba(10,10,20,0.9);backdrop-filter:blur(20px);">
+        <!-- Logo -->
+        <div class="h-20 flex items-center px-6 border-b border-white/[0.04]">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-violet-600/30">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white">OptiStok</h1>
+                    <p class="text-[10px] text-violet-400 font-medium tracking-wider uppercase">Intelligence Engine</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="flex-1 px-4 py-6 overflow-y-auto space-y-1">
+            <p class="px-3 text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-3">Ringkasan</p>
+            <a href="http://localhost:8000/dashboard" class="sidebar-link ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                Dashboard
+            </a>
+            
+            <p class="px-3 text-[10px] font-bold text-gray-600 uppercase tracking-widest mt-8 mb-3">Transaksi</p>
+            <a href="http://localhost:8000/kasir" class="sidebar-link ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                Kasir (POS)
+            </a>
+
+            <p class="px-3 text-[10px] font-bold text-gray-600 uppercase tracking-widest mt-8 mb-3">Basis Data</p>
+            <a href="http://localhost:8000/barang" class="sidebar-link ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                Master Barang
+            </a>
+            <a href="http://localhost:8000/penjualan" class="sidebar-link ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                Penjualan
+            </a>
+            
+            <p class="px-3 text-[10px] font-bold text-gray-600 uppercase tracking-widest mt-8 mb-3">Kecerdasan</p>
+            <a href="http://localhost:8000/fuzzy" class="sidebar-link ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                Kalkulator Tsukamoto
+            </a>
+            <a href="http://localhost:8000/setting" class="sidebar-link ">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+                Pengaturan Engine
+            </a>
+        </nav>
+
+        <!-- User -->
+        <div class="p-4 border-t border-white/[0.04]">
+            <div class="flex items-center justify-between p-3 rounded-xl hover:bg-white/[0.03] transition-colors group">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-white font-semibold text-sm shadow-lg shadow-violet-600/20">
+                        A
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-300">admin</p>
+                        <p class="text-[10px] text-gray-600 font-medium">Administrator</p>
+                    </div>
+                </div>
+                <form action="http://localhost:8000/logout" method="POST">
+                    <input type="hidden" name="_token" value="zb94V4XMCsfmRHH6etn3JNtpKPCPqiHgKqy3jnMh" autocomplete="off">                    <button type="submit" class="text-gray-600 hover:text-red-400 transition-colors p-1.5 rounded-lg hover:bg-red-500/10" title="Logout">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full relative overflow-hidden z-10">
+        <!-- Header -->
+        <header class="h-16 flex items-center justify-between px-6 z-10 border-b border-white/[0.04]" style="background:rgba(10,10,20,0.6);backdrop-filter:blur(12px);">
+            <h2 class="text-xl font-bold tracking-tight text-white">Dashboard</h2>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></div>
+                    <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Online</span>
+                </div>
+                <div class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-xs font-medium text-gray-500">
+                    20 Jun, 2026
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-6">
+                                    
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+    <!-- Stat 1 -->
+    <div class="kinetic-card p-5 relative overflow-hidden group">
+        <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-violet-500/10 transition-transform duration-500 group-hover:scale-[2]"></div>
+        <div class="relative z-10">
+            <div class="w-10 h-10 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Total Barang</p>
+            <p class="text-3xl font-black text-white tracking-tight">8</p>
+        </div>
+    </div>
+
+    <!-- Stat 2 -->
+    <div class="kinetic-card p-5 relative overflow-hidden group">
+        <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-blue-500/10 transition-transform duration-500 group-hover:scale-[2]"></div>
+        <div class="relative z-10">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Terjual Bulan Ini</p>
+            <p class="text-3xl font-black text-white tracking-tight">296</p>
+        </div>
+    </div>
+
+    <!-- Stat 3: Stock Value -->
+    <div class="kinetic-card p-5 relative overflow-hidden group">
+        <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-emerald-500/10 transition-transform duration-500 group-hover:scale-[2]"></div>
+        <div class="relative z-10">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Nilai Stok</p>
+            <p class="text-2xl font-black text-white tracking-tight">Rp 2.361.000</p>
+        </div>
+    </div>
+
+    <!-- Stat 4: Critical Alert -->
+    <div class="kinetic-card p-5 relative overflow-hidden group cursor-pointer" onclick="window.location.href='http://localhost:8000/fuzzy'">
+        <div class="absolute inset-0 bg-gradient-to-br from-red-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-10 h-10 rounded-xl bg-red-500/10 text-red-400 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                            </div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Stok Kritis</p>
+            <p class="text-3xl font-black text-red-400 tracking-tight">3</p>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Chart + Critical Table -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+    <!-- Sales Chart (2 cols) -->
+    <div class="lg:col-span-2 dark-card p-6 overflow-hidden">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="text-sm font-bold text-white">Tren Penjualan</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Performa 6 bulan terakhir</p>
+            </div>
+            <span class="px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 text-[10px] font-bold border border-emerald-500/20">AKTIF</span>
+        </div>
+        <div class="flex items-end justify-between gap-3 h-40">
+                                    <div class="flex-1 h-full flex flex-col justify-end items-center gap-2">
+                <span class="text-[10px] font-bold text-gray-500">348</span>
+                <div class="w-full rounded-t-lg bg-gradient-to-t from-violet-600/60 to-violet-400/20 transition-all duration-500 hover:from-violet-500 hover:to-violet-300/40 cursor-default relative group" style="height: 100%;">
+                    <div class="absolute inset-0 rounded-t-lg bg-violet-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </div>
+                <span class="text-[10px] font-medium text-gray-600">Jan</span>
+            </div>
+                        <div class="flex-1 h-full flex flex-col justify-end items-center gap-2">
+                <span class="text-[10px] font-bold text-gray-500">287</span>
+                <div class="w-full rounded-t-lg bg-gradient-to-t from-violet-600/60 to-violet-400/20 transition-all duration-500 hover:from-violet-500 hover:to-violet-300/40 cursor-default relative group" style="height: 82.471264367816%;">
+                    <div class="absolute inset-0 rounded-t-lg bg-violet-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </div>
+                <span class="text-[10px] font-medium text-gray-600">Feb</span>
+            </div>
+                        <div class="flex-1 h-full flex flex-col justify-end items-center gap-2">
+                <span class="text-[10px] font-bold text-gray-500">240</span>
+                <div class="w-full rounded-t-lg bg-gradient-to-t from-violet-600/60 to-violet-400/20 transition-all duration-500 hover:from-violet-500 hover:to-violet-300/40 cursor-default relative group" style="height: 68.965517241379%;">
+                    <div class="absolute inset-0 rounded-t-lg bg-violet-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </div>
+                <span class="text-[10px] font-medium text-gray-600">Mar</span>
+            </div>
+                        <div class="flex-1 h-full flex flex-col justify-end items-center gap-2">
+                <span class="text-[10px] font-bold text-gray-500">260</span>
+                <div class="w-full rounded-t-lg bg-gradient-to-t from-violet-600/60 to-violet-400/20 transition-all duration-500 hover:from-violet-500 hover:to-violet-300/40 cursor-default relative group" style="height: 74.712643678161%;">
+                    <div class="absolute inset-0 rounded-t-lg bg-violet-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </div>
+                <span class="text-[10px] font-medium text-gray-600">Apr</span>
+            </div>
+                        <div class="flex-1 h-full flex flex-col justify-end items-center gap-2">
+                <span class="text-[10px] font-bold text-gray-500">288</span>
+                <div class="w-full rounded-t-lg bg-gradient-to-t from-violet-600/60 to-violet-400/20 transition-all duration-500 hover:from-violet-500 hover:to-violet-300/40 cursor-default relative group" style="height: 82.758620689655%;">
+                    <div class="absolute inset-0 rounded-t-lg bg-violet-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </div>
+                <span class="text-[10px] font-medium text-gray-600">May</span>
+            </div>
+                        <div class="flex-1 h-full flex flex-col justify-end items-center gap-2">
+                <span class="text-[10px] font-bold text-gray-500">296</span>
+                <div class="w-full rounded-t-lg bg-gradient-to-t from-violet-600/60 to-violet-400/20 transition-all duration-500 hover:from-violet-500 hover:to-violet-300/40 cursor-default relative group" style="height: 85.057471264368%;">
+                    <div class="absolute inset-0 rounded-t-lg bg-violet-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </div>
+                <span class="text-[10px] font-medium text-gray-600">Jun</span>
+            </div>
+                    </div>
+    </div>
+
+    <!-- Top Products -->
+    <div class="dark-card p-6 overflow-hidden">
+        <h3 class="text-sm font-bold text-white mb-4">Paling Laris</h3>
+        <div class="space-y-3">
+                        <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/[0.03] transition-colors">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black bg-yellow-500/20 text-yellow-400">1</span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-300 truncate">Minyak Goreng 1L</p>
+                </div>
+                <span class="text-sm font-bold text-violet-400"></span>
+            </div>
+                        <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/[0.03] transition-colors">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black bg-white/5 text-gray-500">2</span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-300 truncate">Gula Pasir 1Kg</p>
+                </div>
+                <span class="text-sm font-bold text-violet-400"></span>
+            </div>
+                        <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/[0.03] transition-colors">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black bg-white/5 text-gray-500">3</span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-300 truncate">Indomie Goreng</p>
+                </div>
+                <span class="text-sm font-bold text-violet-400"></span>
+            </div>
+                        <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/[0.03] transition-colors">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black bg-white/5 text-gray-500">4</span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-300 truncate">Beras Premium 5Kg</p>
+                </div>
+                <span class="text-sm font-bold text-violet-400"></span>
+            </div>
+                        <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-white/[0.03] transition-colors">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black bg-white/5 text-gray-500">5</span>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-300 truncate">Kopi Kapal Api</p>
+                </div>
+                <span class="text-sm font-bold text-violet-400"></span>
+            </div>
+                    </div>
+    </div>
+</div>
+
+<!-- Row 3: Critical Stock Table -->
+<div class="dark-card overflow-hidden">
+    <div class="px-6 py-4 border-b border-white/[0.04] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>            <h3 class="text-sm font-bold text-white">Kandidat Restock</h3>
+        </div>
+        <a href="http://localhost:8000/fuzzy" class="btn-ghost text-xs !py-1.5 !px-3">Buka Kalkulator →</a>
+    </div>
+    <table class="w-full dark-table">
+        <thead><tr>
+            <th class="py-3 px-6 text-left">Kode</th>
+            <th class="py-3 px-6 text-left">Produk</th>
+            <th class="py-3 px-6 text-left">Kategori</th>
+            <th class="py-3 px-6 text-right">Stok</th>
+        </tr></thead>
+        <tbody>
+                        <tr>
+                <td class="py-4 px-6"><span class="px-2 py-0.5 rounded bg-white/5 text-xs font-semibold text-gray-400">BRG001</span></td>
+                <td class="py-4 px-6 font-medium text-white text-sm">Minyak Goreng 1L</td>
+                <td class="py-4 px-6 text-xs text-gray-500">Minyak &amp; Lemak</td>
+                <td class="py-4 px-6 text-right">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/20">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>8 botol
+                    </span>
+                </td>
+            </tr>
+                        <tr>
+                <td class="py-4 px-6"><span class="px-2 py-0.5 rounded bg-white/5 text-xs font-semibold text-gray-400">BRG004</span></td>
+                <td class="py-4 px-6 font-medium text-white text-sm">Beras Premium 5Kg</td>
+                <td class="py-4 px-6 text-xs text-gray-500">Bahan Pokok</td>
+                <td class="py-4 px-6 text-right">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/20">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>8 karung
+                    </span>
+                </td>
+            </tr>
+                        <tr>
+                <td class="py-4 px-6"><span class="px-2 py-0.5 rounded bg-white/5 text-xs font-semibold text-gray-400">BRG006</span></td>
+                <td class="py-4 px-6 font-medium text-white text-sm">Sabun Cuci Piring</td>
+                <td class="py-4 px-6 text-xs text-gray-500">Kebersihan</td>
+                <td class="py-4 px-6 text-right">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/20">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>3 botol
+                    </span>
+                </td>
+            </tr>
+                    </tbody>
+    </table>
+</div>
+
+        </main>
+    </div>
+</body>
+</html>
